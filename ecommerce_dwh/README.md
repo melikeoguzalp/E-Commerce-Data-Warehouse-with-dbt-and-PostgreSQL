@@ -106,17 +106,20 @@ ecommerce_dwh/
 │   │   ├── int_order_items_enriched.sql
 │   │   └── int_orders_payments.sql
 │   │
-│   └── marts/
-│       ├── schema.yml
-│       ├── dimensions/
-│       │   ├── dim_customer.sql
-│       │   ├── dim_customer_scd.sql
-│       │   ├── dim_product.sql
-│       │   └── dim_date.sql
-│       │
-│       └── facts/
-│           ├── fact_order_items.sql
-│           └── fact_orders.sql
+│   └─├── marts/
+│   ├── schema.yml
+│   ├── dimensions/
+│   │   ├── dim_customer.sql
+│   │   ├── dim_customer_scd.sql
+│   │   ├── dim_product.sql
+│   │   └── dim_date.sql
+│   │
+│   ├── facts/
+│   │   ├── fact_order_items.sql
+│   │   └── fact_orders.sql
+│   │
+│   └── metrics/
+│       └── metrics.sql
 │
 ├── snapshots/
 │   └── customers_snapshot.sql
@@ -194,6 +197,16 @@ Quantity sold analysis
 Brand-level performance
 Customer-level product purchase analysis
 fact_orders
+
+### Metric Mart
+
+In addition to fact and dimension tables, the Gold layer includes a daily e-commerce metric mart.
+
+| Table | Description |
+|---|---|
+| `gold.metrics` | Daily metric mart that standardizes key e-commerce business metrics |
+
+This model provides a single source of truth for commonly used business metrics such as total orders, paid orders, net revenue, average order value, payment success rate, and total quantity sold.
 
 Grain:
 
@@ -283,17 +296,22 @@ For example:
 If a customer lived in Bursa when the order was placed, the order remains linked to the Bursa version even if the customer later moved to Istanbul.
 Key Metrics
 
-The project calculates the following metrics:
 
-Metric	Definition
-gross_amount	quantity * unit_price
-net_amount	gross_amount - discount_amount
-total_items	Number of item rows in an order
-total_quantity	Total quantity of products in an order
-average_order_value	Total net revenue divided by total paid orders
-Data Quality Tests
+## Metric Mart
+
+The project includes a daily metric mart that standardizes key e-commerce metrics for self-service analytics and reporting.
+
+The metric mart is built on top of the Gold fact tables:
+
+```text
+fact_orders
+fact_order_items
+dim_date
+        ↓
+metrics
 
 dbt tests are used to validate data quality and relational consistency.
+The metric mart is also documented and tested with dbt. Tests ensure that daily metric rows have valid date keys, non-null metric values, and valid relationships with the date dimension.
 
 Implemented tests include:
 
