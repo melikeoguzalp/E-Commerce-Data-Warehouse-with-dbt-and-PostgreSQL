@@ -1,0 +1,164 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Cleaned and standardized customer data from the Bronze layer."
+    columns:
+      - name: customer_id
+        description: "Unique identifier of the customer from the source system."
+        tests:
+          - not_null
+          - unique
+
+      - name: email
+        description: "Customer email address standardized to lowercase."
+        tests:
+          - not_null
+
+      - name: city
+        description: "Customer city standardized using initcap."
+
+      - name: country
+        description: "Customer country standardized using initcap."
+
+  - name: stg_categories
+    description: "Cleaned product category data."
+    columns:
+      - name: category_id
+        description: "Unique identifier of the product category."
+        tests:
+          - not_null
+          - unique
+
+      - name: category_name
+        description: "Product category name."
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: "Cleaned and standardized product data."
+    columns:
+      - name: product_id
+        description: "Unique identifier of the product."
+        tests:
+          - not_null
+          - unique
+
+      - name: category_id
+        description: "Foreign key referencing stg_categories."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_categories')
+              field: category_id
+
+      - name: price
+        description: "Current product price."
+        tests:
+          - not_null
+
+      - name: is_active
+        description: "Boolean flag indicating whether the product is active."
+
+  - name: stg_orders
+    description: "Cleaned order header data."
+    columns:
+      - name: order_id
+        description: "Unique identifier of the order."
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: "Foreign key referencing stg_customers."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+      - name: order_status
+        description: "Standardized order status."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['delivered', 'shipped', 'paid', 'cancelled', 'refunded']
+
+      - name: order_date
+        description: "Timestamp when the order was placed."
+        tests:
+          - not_null
+
+  - name: stg_order_items
+    description: "Cleaned order line item data."
+    columns:
+      - name: order_item_id
+        description: "Unique identifier of the order item."
+        tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: "Foreign key referencing stg_orders."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+
+      - name: product_id
+        description: "Foreign key referencing stg_products."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+      - name: quantity
+        description: "Quantity of the product in the order."
+        tests:
+          - not_null
+
+      - name: unit_price
+        description: "Unit price of the product at the time of order."
+        tests:
+          - not_null
+
+      - name: discount_amount
+        description: "Discount amount applied to the order item."
+
+  - name: stg_payments
+    description: "Cleaned payment data."
+    columns:
+      - name: payment_id
+        description: "Unique identifier of the payment."
+        tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: "Foreign key referencing stg_orders."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+
+      - name: payment_method
+        description: "Payment method used for the order."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['credit_card', 'debit_card', 'bank_transfer', 'wallet', 'cash_on_delivery']
+
+      - name: payment_status
+        description: "Standardized payment status."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['paid', 'failed', 'refunded', 'pending']
+
+      - name: payment_amount
+        description: "Total payment amount."
+        tests:
+          - not_null

@@ -1,0 +1,12 @@
+ecommerce_dwh:
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: postgres
+      port: 5435
+      dbname: ecommerce_dwh
+      schema: silver
+      threads: 4
+  target: dev

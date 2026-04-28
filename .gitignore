@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Environment
+.env
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Credentials
+profiles.yml
